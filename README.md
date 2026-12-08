@@ -9,6 +9,13 @@ compressor.
 Expects the Tukaani XZ tool in $PATH. See the XZ Utils home page:
 <http://tukaani.org/xz/>
 
+## Resource usage
+
+After closing the writer `Usage` evaluates the child's rusage into
+`MaxRSSBytes`, `UserTime` and `SystemTime`: the peak resident set size in bytes
+and the CPU time charged to `xz`. `Usage` reports `ok=false` before `Close` and
+on platforms without rusage.
+
 ## License
 Licensed under the Apache License, Version 2.0.
 

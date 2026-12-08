@@ -23,6 +23,7 @@
 package xzwriter
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -49,6 +50,36 @@ func TestWithNiceness(t *testing.T) {
 
 	if e := xz.Close(); e != nil {
 		t.Error(e)
+	}
+}
+
+func TestUsage(t *testing.T) {
+	var buf bytes.Buffer
+
+	xz, err := New(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok := xz.Usage(); ok {
+		t.Fatal("Usage is available before Close")
+	}
+
+	if _, err := xz.Write([]byte("Hallo du da im Fernsehen!")); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := xz.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	usage, ok := xz.Usage()
+	if !ok {
+		t.Skip("resource usage is not supported on this platform")
+	}
+
+	if usage.MaxRSSBytes == 0 {
+		t.Error("MaxRSSBytes is zero")
 	}
 }
 
